@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>First Principles · Observatory</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #171724;
+      color: #fff1d0;
+      font: 15px/1.5 system-ui;
+    }
+    main {
+      width: min(1180px, 96%);
+      margin: auto;
+      padding: 24px 0;
+    }
+    header,
+    .bar,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      border-bottom: 1px solid #444055;
+      padding-bottom: 16px;
+    }
+    strong {
+      font: bold 22px monospace;
+      color: #ffbd69;
+      letter-spacing: -1px;
+    }
+    small,
+    b,
+    button,
+    select {
+      font: 600 12px/1.6 monospace;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    small {
+      color: #89dbba;
+    }
+    h1 {
+      font-size: clamp(22px, 3vw, 34px);
+      line-height: 1.15;
+      margin: 10px 0 22px;
+      max-width: 38em;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+    #body {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+    }
+    canvas {
+      width: 100%;
+      image-rendering: pixelated;
+      display: block;
+    }
+    section,
+    aside {
+      background: #28283b;
+      border-radius: 10px;
+      overflow: hidden;
+      align-self: start;
+    }
+    .pad,
+    nav {
+      padding: 18px 22px;
+    }
+    .bar {
+      justify-content: space-between;
+    }
+    #stats,
+    #wallet {
+      background: #39354a;
+      padding: 14px 22px;
+    }
+    #wallet {
+      margin-bottom: 16px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      gap: 8px;
+    }
+    #wallet b {
+      color: #89dbba;
+    }
+    #route {
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+    }
+    nav {
+      gap: 6px;
+      border-bottom: 1px solid #534960;
+    }
+    button,
+    select {
+      background: #343346;
+      color: #fff1d0;
+      border: 0;
+      border-radius: 5px;
+      padding: 8px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      color: #272234;
+      background: #f8b965;
+    }
+    button:hover,
+    select:hover {
+      outline: 1px solid #ffcf86;
+    }
+    select {
+      max-width: 100%;
+    }
+    article {
+      padding: 15px 0;
+      border-bottom: 1px solid #484259;
+      overflow-wrap: anywhere;
+    }
+    article:last-child {
+      border: 0;
+    }
+    p {
+      margin: 5px 0 0;
+      color: #e2daeb;
+    }
+    #goal {
+      overflow-wrap: anywhere;
+    }
+    #goalbox {
+      padding: 24px 0 0;
+    }
+    #feed {
+      padding-top: 0;
+    }
+    #date,
+    b {
+      color: #ffbd69;
+    }
+    footer {
+      padding: 18px 0;
+      color: #b9b3ce;
+      font: 12px monospace;
+    }
+    #office {
+      padding-bottom: 8px;
+    }
+    #office h2 {
+      margin-top: 4px;
+    }
+    @media (max-width: 760px) {
+      #body {
+        grid-template-columns: 1fr;
+      }
+      main {
+        width: 94%;
+      }
+      .pad,
+      nav {
+        padding: 14px;
+      }
+      button,
+      select {
+        min-height: 44px;
+      }
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #shelf,
+    #player {
+      padding: 20px 0;
+      overflow-wrap: anywhere;
+    }
+    #shelf p {
+      font-size: 14px;
+      color: #bdb7d2;
+      margin-top: 12px;
+    }
+    #search {
+      background: #27273a;
+      border: 1px solid #59536b;
+      color: white;
+      padding: 10px;
+      border-radius: 6px;
+      max-width: 100%;
+    }
+    #cards article,
+    #player {
+      background: #27273a;
+      border: 1px solid #423d56;
+      border-radius: 10px;
+      margin-top: 16px;
+      padding: 18px;
+    }
+    #cards h2 {
+      margin: 4px 0;
+      flex: 1;
+      min-width: min(200px, 100%);
+    }
+    #cards .open,
+    #play,
+    #browse {
+      color: #231f2e;
+      background: #ffbd69;
+    }
+    #cards .line {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: 4px;
+      margin-top: 14px;
+    }
+    .line button {
+      background: transparent;
+      text-align: left;
+      font: 500 14px/1.4 system-ui;
+      letter-spacing: normal;
+      text-transform: none;
+      position: relative;
+      padding: 13px 8px 4px 0;
+      border-radius: 0;
+      border-top: 2px solid #615774;
+      align-content: start;
+    }
+    .line button:before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 0;
+      background: #89dbba;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .line button:last-child:before {
+      background: #ffbd69;
+    }
+    .line b {
+      display: block;
+      margin-bottom: 4px;
+    }
+    #scrub {
+      width: 100%;
+      accent-color: #ffbd69;
+      margin: 14px 0;
+    }
+    #events {
+      flex: 1;
+      min-width: min(210px, 100%);
+    }
+    #player .bar {
+      gap: 8px;
+    }
+    #cards .bar {
+      justify-content: space-between;
+    }
+    #cards small,
+    #player small,
+    #cards button {
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 800px) {
+      #cards .line {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .line button {
+        padding: 5px 0 5px 14px;
+        border-top: 0;
+        border-left: 2px solid #615774;
+      }
+      .line button:before {
+        top: calc(50% - 5px);
+        left: -6px;
+      }
+      .line b {
+        display: inline-block;
+        margin: 0 10px 0 0;
+      }
+    }
+
+    .line .explanation {
+      display: block;
+      color: #cbc6dc;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 6px 12px 0 0;
+      font-weight: 400;
+    }
+    #context {
+      padding-top: 10px;
+    }
+    #context > p {
+      color: #fff1d0;
+    }
+    .peek {
+      display: inline-block;
+      vertical-align: top;
+      max-width: 100%;
+      margin: 10px 8px 0 0;
+      border: 1px solid #9781cd;
+      background: #393053;
+      color: #e3d6ff;
+      border-radius: 6px;
+      padding: 7px 10px;
+    }
+    .peek summary {
+      cursor: pointer;
+      font: 600 13px system-ui;
+    }
+    .peek[open] {
+      display: block;
+      width: 100%;
+      background: #322b47;
+    }
+    .peek:hover,
+    .peek:focus-within {
+      border-color: #ffbd69;
+      color: #ffcf91;
+    }
+    .peek p {
+      white-space: pre-wrap;
+    }
+    #position {
+      margin-left: auto;
+    }
+    #route:empty {
+      display: none;
+    }
+    @media (min-width: 801px) and (max-width: 960px) {
+      #cards .line {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+    #limits {
+      justify-content: flex-start;
+      gap: 12px;
+      margin-top: 12px;
+      color: #ddd7eb;
+      font-size: 14px;
+    }
+    #limits input {
+      width: 68px;
+      padding: 8px;
+      color: #fff1d0;
+      background: #29293a;
+      border: 1px solid #59536b;
+      border-radius: 5px;
+    }
+    #cards .bar {
+      gap: 10px;
+    }
+    #cards .range {
+      color: #ffbd69;
+      font: 600 14px monospace;
+      margin-top: 6px;
+    }
+    #cards .line {
+      margin-top: 18px;
+    }
+    .line .explanation {
+      line-height: 1.45;
+    }
+    @media (max-width: 800px) {
+      .line button {
+        padding-block: 10px;
+      }
+      .line button:before {
+        top: 16px;
+      }
+      .line .explanation {
+        margin-right: 0;
+      }
+      #limits input {
+        min-height: 44px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong>▰ FIRST PRINCIPLES</strong><small id="status">● Observer</small
+      ><b id="date"></b>
+      <div class="bar">
+        <button id="browse">Replays</button><button id="live">Live</button>
+      </div>
+    </header>
+    <div id="shelf" hidden>
+      <h1>Replay library</h1>
+      <div class="bar">
+        <select id="groups" aria-label="Filter recordings"></select
+        ><input
+          type="search"
+          id="search"
+          placeholder="Find a save or milestone"
+          aria-label="Find a save"
+        /><small id="count"></small>
+      </div>
+      <div class="bar" id="limits">
+        <label
+          >Min years <input id="min" type="number" min="0" step="any" value="5"
+        /></label>
+        <label
+          >Max years
+          <input id="max" type="number" min="0" step="any" placeholder="Any"
+        /></label>
+        <select id="rank" aria-label="Rank replays">
+          <option value="recent">Newest first</option>
+          <option value="long">Longest first</option>
+          <option value="short">Shortest first</option>
+        </select>
+        <button id="all">All durations</button>
+      </div>
+      <p>
+        Elapsed time includes rewinds. Choose a milestone to jump in. Watching
+        costs no credits. Live Auto runs independently.
+      </p>
+      <div id="cards"></div>
+    </div>
+    <div id="player" hidden>
+      <div class="bar"><small id="title"></small><b id="position"></b></div>
+      <input id="scrub" type="range" min="0" aria-label="Replay frame" />
+      <div class="bar">
+        <button id="back">Prev</button><button id="play">Play</button
+        ><button id="next">Next</button>
+        <select id="speed" aria-label="Playback speed">
+          <option value="1200">1×</option>
+          <option value="600">2×</option>
+          <option value="300">4×</option>
+        </select>
+        <select id="events" aria-label="Jump to event"></select>
+      </div>
+      <div id="context"></div>
+    </div>
+    <div id="simulation">
+      <div id="goalbox">
+        <small id="label"></small>
+        <h1 id="goal"></h1>
+      </div>
+      <div
+        id="transport"
+        class="bar"
+        style="
+          padding: 8px 0 14px;
+          font: 13px monospace;
+          overflow-wrap: anywhere;
+        "
+      ></div>
+      <div id="wallet" class="bar"></div>
+      <div id="body">
+        <section>
+          <div id="office" class="pad bar">
+            <h2 id="name"></h2>
+            <select aria-label="Filter company" id="company"></select>
+          </div>
+          <canvas
+            width="240"
+            height="116"
+            aria-label="Workshop with research staff"
+          ></canvas>
+          <div id="stats" class="bar"></div>
+          <div class="pad" id="staff"></div>
+        </section>
+        <aside>
+          <nav>
+            <button>Threads</button><button>Research</button
+            ><button>Career</button
+            ><select id="thread" aria-label="Filter thread"></select>
+          </nav>
+          <div class="pad" id="feed"></div>
+        </aside>
+      </div>
+    </div>
+    <footer id="foot">
+      <div id="route"></div>
+      Read-only observatory · All decisions take place in Pi + MCP chat
+    </footer>
+  </main>
+  <script>
+    const q = (s) => document.querySelector(s),
+      ctx = q("canvas").getContext("2d");
+    const rect = (x, y, w, h, c) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(x, y, w, h);
+    };
+    const ink = "#29233c",
+      wood = "#99564c",
+      gold = "#ffbd65",
+      lit = "#ffedb4",
+      mint = "#77e2bc",
+      slate = "#51415a",
+      tan = "#d98a5c";
+    function scene(i, n) {
+      rect(0, 0, 240, 116, slate);
+      for (let x = 0; x < 240; x += 24) {
+        rect(x, 0, 22, 88, wood);
+        rect(x, 0, 2, 88, tan);
+      }
+      rect(0, 88, 240, 28, ink);
+      for (let j = 0; j < 4; j++)
+        for (let x = (-j % 2) * 31; x < 240; x += 63)
+          rect(x, 89 + j * 7, 62, 6, "#75505a");
+      rect(0, 0, 240, 7, ink);
+      rect(0, 7, 240, 2, tan);
+      rect(11, 15, 67, 44, ink);
+      rect(14, 18, 61, 38, "#f88a64");
+      rect(14, 32, 61, 24, gold);
+      rect(23, 29, 14, 10, lit);
+      rect(25, 27, 10, 14, lit);
+      for (let j = 0; j < 12; j++) {
+        let h = 4 + ((j * 7) % 13);
+        rect(14 + 5 * j, 56 - h, 6, h, "#77516a");
+      }
+      rect(43, 17, 3, 40, ink);
+      rect(14, 36, 61, 2, ink);
+      rect(88, 20, 62, 33, slate);
+      for (let x = 91; x < 150; x += 4)
+        for (let y = 22; y < 52; y += 4) rect(x, y, 1, 1, ink);
+      for (let j = 0; j < 5; j++) {
+        let x = 94 + 6 * j;
+        rect(x, 26, 2, 14, lit);
+        rect(x - 1, 34, 4, 9, j % 2 ? gold : "#f6724f");
+      }
+      rect(130, 25, 15, 19, lit);
+      rect(132, 30, 10, 1, wood);
+      rect(132, 34, 7, 1, wood);
+      for (let j = 0; j < 3; j++) {
+        rect(192, 25 + j * 26, 48, 4, ink);
+        rect(194, 24 + j * 26, 46, 1, gold);
+        for (let k = 0; k < 4; k++) {
+          let h = 10 + (((j + k) * 3) % 8);
+          rect(
+            196 + k * 11,
+            24 + j * 26 - h,
+            9,
+            h,
+            [tan, slate, "#548983", gold][(j + k) % 4],
+          );
+          rect(197 + k * 11, 26 + j * 26 - h, 6, 2, lit);
+        }
+      }
+      rect(157, 9, 26, 31, ink);
+      rect(159, 11, 22, 27, "#427474");
+      ctx.fillStyle = lit;
+      ctx.font = "bold 13px monospace";
+      ctx.fillText(["01", "AI", "XP"][i], 162, 29);
+      rect(13, 70, 176, 7, ink);
+      rect(13, 70, 176, 3, gold);
+      for (let x of [16, 97, 182]) rect(x, 77, 5, 22, ink);
+      function crt(x) {
+        rect(x, 47, 30, 23, ink);
+        rect(x + 1, 46, 28, 21, "#dfb685");
+        rect(x + 2, 46, 26, 2, lit);
+        rect(x + 4, 49, 22, 15, ink);
+        for (let j = 0; j < 4; j++)
+          rect(x + 6, 51 + j * 3, 6 + ((j * 7 + i * 3) % 12), 1, mint);
+        rect(x + 22, 65, 3, 1, "#f65e41");
+      }
+      crt(28);
+      crt(149);
+      rect(81, 60, 29, 10, "#388274");
+      for (let j = 0; j < 4; j++) {
+        rect(83 + j * 7, 62, 5, 5, ink);
+        rect(83 + j * 7, 68, 4, 2, gold);
+      }
+      rect(115, 64, 6, 6, lit);
+      rect(120, 65, 3, 3, lit);
+      function person(x, c, hair, skin) {
+        rect(x - 7, 99, 30, 4, ink);
+        rect(x, 78, 18, 22, ink);
+        rect(x + 3, 83, 12, 12, slate);
+        rect(x + 6, 90, 4, 10, ink);
+        rect(x - 2, 65, 20, 17, ink);
+        rect(x, 64, 16, 16, c);
+        rect(x - 7, 70, 11, 6, skin);
+        rect(x - 3, 68, 7, 7, c);
+        rect(x - 2, 49, 18, 16, ink);
+        rect(x - 3, 53, 16, 10, skin);
+        rect(x - 1, 56, 2, 2, ink);
+        rect(x - 1, 47, 15, 6, hair);
+        rect(x + 5, 50, 12, 11, hair);
+        rect(x + 5, 56, 3, 4, skin);
+        rect(x, 47, 12, 1, gold);
+        rect(x + 5, 75, 16, 14, ink);
+        rect(x + 6, 76, 14, 10, "#68516b");
+        rect(x + 12, 87, 3, 13, ink);
+      }
+      if (n > 0) person(60, "#418c8b", ink, "#f6ae71");
+      if (n > 1) person(128, "#e87543", "#632e3e", "#d48a58");
+      rect(203, 86, 26, 18, tan);
+      rect(203, 86, 26, 3, gold);
+      rect(214, 86, 4, 8, lit);
+      rect(206, 96, 8, 4, wood);
+      for (let x of [72, 138]) {
+        rect(x, 4, 1, 9, ink);
+        rect(x - 8, 12, 17, 4, ink);
+        rect(x - 6, 16, 13, 2, lit);
+      }
+    }
+    let current,
+      tab = 0;
+    function put(s, v) {
+      q(s).textContent = v;
+    }
+    function add(target, title, text) {
+      const a = document.createElement("article"),
+        s = document.createElement("small"),
+        p = document.createElement("p");
+      s.textContent = title;
+      p.textContent = text;
+      a.append(s, p);
+      q(target).append(a);
+    }
+    function options(s, items, fallback) {
+      const el = q(s),
+        old = el.value;
+      el.replaceChildren(...items.map(([id, name]) => new Option(name, id)));
+      el.value = items.some(([id]) => id === old) ? old : fallback;
+      el.hidden = items.length < 2;
+    }
+    function draw() {
+      const { world: w, meta: m } = current;
+      const people = Object.values(w?.people || {}),
+        companies = Object.values(w?.companies || {});
+      const date = (n) =>
+        w.year +
+        Math.floor(n / 12) +
+        " / " +
+        String((n % 12) + 1).padStart(2, "0");
+      put(
+        "#date",
+        w ? date(w.month) + " → " + w.config.target : "NEW CAMPAIGN",
+      );
+      put(
+        "#label",
+        "Run " +
+          String(m.runs).padStart(2, "0") +
+          " · " +
+          (current.pending ? "Owner ruling needed" : w?.stage || "Ready") +
+          " · " +
+          (m.months / 12).toFixed(2) +
+          " years across timelines",
+      );
+      put("#goal", w?.config.goal || "What will you achieve in one lifetime?");
+      options(
+        "#company",
+        companies.map((c) => [c.id, c.name]),
+        w?.work || "lab",
+      );
+      const c = w?.companies[q("#company").value],
+        staff = people.filter((p) => p.company === c?.id && !p.candidate && c);
+      put("#name", c ? c.name + (c.closed ? " · Closed" : "") : "Workshop");
+      scene(
+        Math.min(2, w?.papers.length || 0),
+        staff.filter((p) => p.role === "researcher").length +
+          (w?.role === "researcher" && w.work === c?.id ? 1 : 0),
+      );
+      put("#wallet", "");
+      for (const label of [
+        "Skill " + m.skill,
+        "Acumen " + m.acumen,
+        "Lifetime " + m.months + " mo",
+        "Owned cash $" +
+          companies.filter((c) => c.owned).reduce((a, c) => a + c.cash, 0),
+        "Revision " + current.rev,
+      ]) {
+        const b = document.createElement("b");
+        b.textContent = label;
+        q("#wallet").append(b);
+      }
+      put(
+        "#route",
+        (mode === "replay" ? [] : current.routing || [])
+          .map((r) =>
+            r.escalated
+              ? "⚑ " +
+                r.kind +
+                " · " +
+                r.reason +
+                " → " +
+                r.selected +
+                " · /feedback " +
+                r.id
+              : "✓ " + r.kind + " · voters agree",
+          )
+          .join("  /  "),
+      );
+      put("#stats", "");
+      for (const str of [
+        "Personal $" + (w?.cash || 0),
+        "Lab $" + (c?.cash || 0),
+        "Save " + (w?.checkpoint || 0),
+      ]) {
+        const b = document.createElement("b");
+        b.textContent = str;
+        q("#stats").append(b);
+      }
+      put("#staff", "");
+      put("#feed", "");
+      if (!c)
+        add(
+          "#staff",
+          "Awaiting character",
+          "Your starting team appears after the biography review.",
+        );
+      else {
+        add(
+          "#staff",
+          "Management",
+          c.manager === "me" ? "You" : w.people[c.manager]?.name || "Vacant",
+        );
+        for (const p of c.products || [])
+          add(
+            "#staff",
+            p.name,
+            p.withdrawn
+              ? "Withdrawn"
+              : "$" +
+                  p.monthly +
+                  " per month · " +
+                  p.remaining +
+                  " months left",
+          );
+        for (const p of staff.filter((p) => p.id !== c.manager))
+          add(
+            "#staff",
+            p.name + " · " + p.role,
+            p.bio + " Practice " + p.practice,
+          );
+      }
+      options(
+        "#thread",
+        [["me", "Avatar"], ...people.map((p) => [p.id, p.name])],
+        "me",
+      );
+      q("#thread").hidden = tab !== 0 || !people.length;
+      document
+        .querySelectorAll("nav button")
+        .forEach((b, i) => b.setAttribute("aria-pressed", tab === i));
+      q("#body").hidden = q("#wallet").hidden = mode === "replay" && !w;
+      if (!w)
+        add(
+          "#feed",
+          "Start in MCP chat",
+          "Describe your ambition, target year, expected duration and difficulty. This window follows the campaign automatically.",
+        );
+      else if (tab === 0) {
+        for (const msg of w.messages
+          .filter((x) => x.threads.includes(q("#thread").value))
+          .reverse())
+          add(
+            "#feed",
+            date(msg.month) + " · " + (w.people[msg.who]?.name || msg.who),
+            msg.text,
+          );
+        if (!q("#feed").childElementCount) {
+          if (w.stage !== "play" && w.stage !== "won")
+            add(
+              "#feed",
+              "Character creation",
+              (w.bio?.length || 0) +
+                " of 4 answers recorded. " +
+                (mode === "replay"
+                  ? "Choose Career to inspect the background."
+                  : "Continue in Pi chat."),
+            );
+          else add("#feed", "Quiet thread", "No messages yet.");
+        }
+      } else if (tab === 1) {
+        for (const p of [...w.papers]
+          .reverse()
+          .filter((p) => p.company === c?.id)) {
+          add(
+            "#feed",
+            "#" +
+              p.id +
+              " · " +
+              p.task.project +
+              " · " +
+              (p.retracted
+                ? "withdrawn"
+                : p.supported
+                  ? "supported"
+                  : "falsified"),
+            p.model.answer + " " + p.audit.answer + " " + p.scope,
+          );
+          add("#feed", "Predictions", p.model.data.join(" · "));
+        }
+        if (!q("#feed").childElementCount)
+          add("#feed", "Notebook", "No experiments recorded here yet.");
+      } else {
+        add(
+          "#feed",
+          "Avatar · Age " + (w.age + Math.floor(w.month / 12)),
+          (w.role || "No active position") +
+            " · Skill " +
+            m.skill +
+            " · Acumen " +
+            m.acumen,
+        );
+        for (const line of w.bio || []) add("#feed", "Background", line);
+        for (const j of w.career)
+          add(
+            "#feed",
+            date(j.month),
+            (j.joined ? "Joined " : "Left ") +
+              w.companies[j.joined || j.left].name,
+          );
+      }
+    }
+    document.querySelectorAll("nav button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          tab = i;
+          if (current) draw();
+        }),
+    );
+    q("#thread").onchange = q("#company").onchange = draw;
+    let mode = "live",
+      ticket = 0,
+      recordings = [],
+      frames = [],
+      active,
+      pos = 0,
+      timer,
+      playing = false;
+    const standalone = location.pathname === "/archive";
+    q("#live").hidden = standalone;
+    function element(parent, tag, text) {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      parent.append(el);
+      return el;
+    }
+    function stop() {
+      if (mode === "replay")
+        put(
+          "#status",
+          pos === frames.length - 1 ? "Replay complete" : "Replay paused",
+        );
+      playing = false;
+      clearTimeout(timer);
+      put("#play", "Play");
+    }
+    function setMode(value) {
+      stop();
+      mode = value;
+      ticket++;
+      put("#route", "");
+      q("#shelf").hidden = value !== "library";
+      q("#simulation").hidden = value === "library";
+      q("#player").hidden = value !== "replay";
+      q("#browse").textContent = value === "library" ? "Refresh" : "Replays";
+      put("#date", "");
+      put("#status", value === "live" ? "Connecting" : "● Read-only");
+      window.scrollTo(0, 0);
+    }
+    function duration(total) {
+      const y = Math.floor(total / 12),
+        m = total % 12;
+      return [
+        y ? y + (y === 1 ? " year" : " years") : "",
+        m || !y ? m + (m === 1 ? " month" : " months") : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+    }
+    function cards() {
+      const grid = q("#cards");
+      grid.replaceChildren();
+      const min = Number(q("#min").value) * 12,
+        max = q("#max").value === "" ? Infinity : Number(q("#max").value) * 12;
+      if (min < 0 || max < min) {
+        put("#count", "Check the year range");
+        return;
+      }
+      const rank = q("#rank").value;
+      const list = recordings.filter(
+        (r) =>
+          r.duration >= min &&
+          r.duration <= max &&
+          (!q("#groups").value || r.kind === q("#groups").value) &&
+          [r.title, r.goal, ...r.milestones.map((m) => m.title)]
+            .join(" ")
+            .toLowerCase()
+            .includes(q("#search").value.toLowerCase()),
+      );
+      list.sort(
+        (a, b) =>
+          (rank === "long"
+            ? b.duration - a.duration
+            : rank === "short"
+              ? a.duration - b.duration
+              : 0) || b.updated - a.updated,
+      );
+      if (!list.length)
+        element(
+          grid,
+          "p",
+          "No matches. Choose All durations to include brief runs and test results.",
+        );
+      put("#count", list.length + " recordings");
+      for (const r of list) {
+        const card = element(grid, "article", "");
+        card.dataset.id = r.id;
+        const top = element(card, "div", "");
+        top.className = "bar";
+        element(top, "h2", r.title);
+        element(
+          top,
+          "small",
+          [r.mode, r.frames + " frames", r.kind].filter(Boolean).join(" · "),
+        );
+        const open = element(top, "button", "Open");
+        open.className = "open";
+        open.onclick = () => startReplay(r, 0);
+        element(
+          card,
+          "div",
+          duration(r.duration) +
+            " elapsed" +
+            (r.from ? "   ·   " + r.from + " → " + r.to : ""),
+        ).className = "range";
+        if (r.goal) element(card, "p", r.goal);
+        const line = element(card, "div", "");
+        line.className = "line";
+        for (const m of r.milestones) {
+          const btn = element(line, "button", "");
+          element(btn, "b", m.date || "Step " + (m.i + 1));
+          element(btn, "span", m.title);
+          element(btn, "span", m.summary).className = "explanation";
+          btn.onclick = () => startReplay(r, m.i);
+        }
+      }
+    }
+    async function browse() {
+      setMode("library");
+      const token = ticket;
+      try {
+        const data = await (await fetch("/replays")).json();
+        if (token !== ticket) return;
+        recordings = data;
+        const old = q("#groups").value,
+          groups = [...new Set(data.map((r) => r.kind))];
+        q("#groups").replaceChildren(
+          new Option("All recordings", ""),
+          ...groups.map((g) => new Option(g, g)),
+        );
+        if (groups.includes(old)) q("#groups").value = old;
+        cards();
+      } catch {
+        put("#status", "Library unavailable");
+      }
+    }
+    q("#groups").onchange =
+      q("#rank").onchange =
+      q("#min").oninput =
+      q("#max").oninput =
+      q("#search").oninput =
+        cards;
+    q("#all").onclick = () => {
+      q("#min").value = 0;
+      q("#max").value = "";
+      cards();
+    };
+    q("#browse").onclick = browse;
+    q("#live").onclick = () => {
+      setMode("live");
+      current = null;
+      q("#simulation").hidden = true;
+    };
+    async function startReplay(r, i) {
+      setMode("replay");
+      active = r;
+      const token = ticket;
+      q("#simulation").hidden = q("#player").hidden = true;
+      try {
+        const data = await (await fetch("/replays/" + r.id)).json();
+        if (token !== ticket) return;
+        frames = data;
+        q("#events").replaceChildren(
+          ...frames.map((f, j) => new Option(j + 1 + " · " + f.event, j)),
+        );
+        q("#scrub").max = frames.length - 1;
+        put("#title", r.title + " · " + duration(r.duration) + " elapsed");
+        q("#player").hidden = false;
+        await seek(i);
+      } catch {
+        put("#status", "Replay unavailable");
+      }
+    }
+    function hiddenDetail(parent, label, detail) {
+      const box = element(parent, "details", "");
+      box.className = "peek";
+      element(box, "summary", label + " · Hover or tap");
+      element(box, "p", detail);
+      box.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse" && !box.open) {
+          box.open = true;
+          box.dataset.auto = "1";
+        }
+      });
+      box.addEventListener("pointerleave", () => {
+        if (box.dataset.auto) {
+          box.open = false;
+          delete box.dataset.auto;
+        }
+      });
+      box.querySelector("summary").addEventListener("click", (e) => {
+        if (box.dataset.auto) {
+          e.preventDefault();
+          delete box.dataset.auto;
+        }
+      });
+      box.onkeydown = (e) => {
+        if (e.key === "Escape") box.open = false;
+      };
+    }
+    function explain(data) {
+      const w = data.world,
+        details = q("#context");
+      details.replaceChildren();
+      element(details, "p", data.summary || data.event);
+      if (!w) return;
+      if (w.bio?.length && data.event === "bio") {
+        hiddenDetail(
+          details,
+          "Career · Answer " + w.bio.length + " of 4",
+          w.bio.at(-1),
+        );
+      }
+      if (w.prompt) hiddenDetail(details, "Career · Next question", w.prompt);
+      if (data.event === "chat" && w.messages.length)
+        hiddenDetail(details, "Threads · Latest reply", w.messages.at(-1).text);
+      if (
+        ["fit", "investigate", "study", "Auto · study"].includes(data.event) &&
+        w.papers.length
+      )
+        hiddenDetail(
+          details,
+          "Research · Latest note",
+          w.papers.at(-1).model.answer,
+        );
+      if (data.routing?.length) {
+        const routes = data.routing
+          .map((r) => r.kind + " · " + r.reason + " · " + (r.selected || ""))
+          .join("\n");
+        hiddenDetail(details, "Pi · Review details", routes);
+      }
+    }
+    async function seek(i) {
+      const token = ++ticket;
+      pos = Math.min(frames.length - 1, Math.max(0, i));
+      q("#events").value = q("#scrub").value = pos;
+      q("#back").disabled = pos === 0;
+      q("#next").disabled = pos === frames.length - 1;
+      try {
+        const data = await (
+          await fetch("/replays/" + active.id + "/" + pos)
+        ).json();
+        if (token !== ticket) return;
+        current = data;
+        explain(data);
+        put("#position", pos + 1 + " / " + frames.length);
+        put(
+          "#transport",
+          [
+            data.event,
+            data.billing?.confirmed
+              ? "$" + data.billing.usd.toFixed(9) + " confirmed to date"
+              : "",
+            data.billing?.pending ? data.billing.pending + " pending" : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        );
+        q("#simulation").hidden = false;
+        draw();
+        if (!data.world) {
+          put("#goal", data.event);
+          put("#date", "");
+          put("#label", active.kind);
+        }
+        if (!playing || pos === frames.length - 1) stop();
+        if (playing)
+          timer = setTimeout(() => seek(pos + 1), Number(q("#speed").value));
+      } catch {
+        if (token === ticket) {
+          stop();
+          put("#status", "Frame unavailable");
+        }
+      }
+    }
+    q("#scrub").oninput = q("#events").onchange = (e) => {
+      stop();
+      seek(Number(e.target.value));
+    };
+    q("#back").onclick = () => {
+      stop();
+      seek(pos - 1);
+    };
+    q("#next").onclick = () => {
+      stop();
+      seek(pos + 1);
+    };
+    q("#play").onclick = () => {
+      if (playing) return stop();
+      playing = true;
+      put("#status", "Playing replay");
+      put("#play", "Pause");
+      seek((pos + 1) % frames.length);
+    };
+    async function initialView() {
+      await browse();
+      const match = location.hash.match(/^#([0-9a-f]{24})-(\d+)$/);
+      const recording = match && recordings.find((r) => r.id === match[1]);
+      if (recording) await startReplay(recording, Number(match[2]) - 1);
+    }
+    if (standalone || location.hash === "#replays") initialView();
+    async function refresh() {
+      try {
+        if (mode !== "live") return;
+        const data = await (await fetch("/state")).json();
+        if (mode !== "live") return;
+        q("#simulation").hidden = false;
+        if (data.hold) {
+          put("#status", "● MCP hold · update blocked");
+          return;
+        }
+        const b = data.billing,
+          p = data.playback;
+        put(
+          "#transport",
+          [
+            data.provider,
+            p.preview != null
+              ? "Preview · turn " + p.preview
+              : p.paused
+                ? "Paused"
+                : "Running",
+            p.auto ? "Auto" : "Manual",
+            p.fast ? "Fast forward" : "Normal",
+            p.reason || "",
+            b.remaining.toLocaleString() + " Auto tokens",
+            b.confirmed
+              ? "$" + b.usd.toFixed(9) + " confirmed"
+              : "No confirmed charge",
+            b.pending ? b.pending + " pending" : "",
+            b.samples
+              ? "$" +
+                b.mean.toFixed(8) +
+                " / Auto turn (" +
+                b.samples +
+                " confirmed)"
+              : "",
+          ]
+            .filter(Boolean)
+            .join("  ·  "),
+        );
+        if (data.rev !== current?.rev) {
+          current = data;
+          draw();
+        }
+        put(
+          "#status",
+          Date.now() - data.checked < 8000
+            ? "● MCP verified · " + new Date(data.checked).toLocaleTimeString()
+            : "○ MCP offline · last save",
+        );
+      } catch (e) {
+        put("#status", "○ Disconnected");
+        console.error(e);
+      } finally {
+        setTimeout(refresh, 750);
+      }
+    }
+    refresh();
+  </script>
+</html>
